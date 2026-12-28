@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Калькулятор рассрочки авто</title>
+<meta name="claude:search" content="Калькулятор рассрочки на автомобиль: вводится цена машины, ползунками задаются первый взнос и наценка для сроков 12, 18 и 24 месяца. Показывает ежемесячный платёж и итоговую стоимость по каждому сроку. Блоки сроков сворачиваются и раскрываются по нажатию. Отдельный экран для клиента с аккуратной сводкой, удобной для скриншота.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#06222e">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#dff1f7;--ink:#06222e;--card:#fff;--muted:#4c6a75;--line:#c4e0ea;--pink:#ff2e7e;--track:#cfe6ee}
+@supports(color:light-dark(#fff,#000)){:root{color-scheme:light dark;--bg:light-dark(#dff1f7,#06222e);--ink:light-dark(#06222e,#e6f4f8);--card:light-dark(#fff,#0c3242);--muted:light-dark(#4c6a75,#9fbfca);--line:light-dark(#c4e0ea,#164a5e);--pink:#ff2e7e;--track:light-dark(#cfe6ee,#1b4d60)}}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+main{max-width:640px;margin:0 auto;padding:14px max(14px,env(safe-area-inset-left)) 96px}
+h1,h2,.big,.num{font-family:"Space Grotesk",Inter,sans-serif}
+h1{font-size:22px;line-height:1.1;margin:0 0 10px}
+label{display:block;font-size:14px;color:var(--muted);margin-bottom:6px}
+input,select,button{font:inherit;color:inherit}
+.price{background:var(--ink);color:var(--bg);border-radius:16px;padding:12px 14px}
+.price label{color:inherit;opacity:.75}
+.prow{display:flex;gap:10px;align-items:center}
+#price{flex:1;width:100%;background:transparent;border:0;border-bottom:2px solid currentColor;font:700 30px/1.1 "Space Grotesk",sans-serif;padding:2px 0;outline:none}
+#price:focus{border-color:var(--pink)}
+#cur{background:transparent;border:2px solid currentColor;border-radius:10px;height:40px;padding:0 8px;font-size:16px}
+#cur option{color:#06222e}
+#car{width:100%;margin-top:8px;background:transparent;border:0;border-bottom:1px solid currentColor;opacity:.9;font-size:16px;padding:6px 0;outline:none}
+#car::placeholder{color:inherit;opacity:.55}
+section{background:var(--card);border-radius:16px;margin-top:8px}
+.tog{display:flex;align-items:center;gap:10px;width:100%;min-height:58px;padding:10px 14px;background:none;border:0;text-align:left;cursor:pointer;border-radius:16px}
+.tl{flex:1;display:flex;flex-direction:column;line-height:1.25}
+.tn{font:700 17px "Space Grotesk",sans-serif}
+.tm{font-size:13px;color:var(--muted)}
+.tm i{font-style:normal;font-weight:700;color:var(--pink)}
+.tr{text-align:right;white-space:nowrap}
+.tr small{font-size:13px;color:var(--muted);margin-left:3px}
+.chev{width:9px;height:9px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);margin:-4px 2px 0 2px;flex:none}
+.fold.open .chev{transform:rotate(-135deg);margin-top:4px}
+.fold.open{box-shadow:inset 0 0 0 2px var(--pink)}
+.body{display:none;padding:0 14px 12px}
+.fold.open .body{display:block}
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.head h2{font-size:22px;margin:0}
+.pct{font:700 22px "Space Grotesk",sans-serif;color:var(--pink)}
+.sub{color:var(--muted);font-size:14px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:40px;background:transparent;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(to right,var(--pink) var(--p,50%),var(--track) var(--p,50%))}
+input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:var(--track)}
+input[type=range]::-moz-range-progress{height:8px;border-radius:4px;background:var(--pink)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:#fff;border:3px solid var(--pink);margin-top:-10px;box-shadow:0 2px 6px #0003}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid var(--pink)}
+input[type=range]:focus-visible{outline:2px solid var(--pink);outline-offset:2px;border-radius:8px}
+.monthly{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-top:6px;padding-top:12px;border-top:1px solid var(--line)}
+.big{font-size:22px;font-weight:700;line-height:1.1}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:4px;padding-top:8px;border-top:1px solid var(--line)}
+.facts div{font-size:13px;color:var(--muted)}
+.facts b{display:block;color:var(--ink);font:600 15px Inter,sans-serif;margin-top:2px;overflow-wrap:anywhere}
+.bar{position:fixed;left:0;right:0;bottom:0;padding:12px max(16px,env(safe-area-inset-left)) max(12px,env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%);display:flex;justify-content:center;gap:10px}
+.bar button{min-height:50px;border-radius:14px;border:0;padding:0 18px;font-weight:600;cursor:pointer}
+#show{flex:1;max-width:520px;background:var(--pink);color:#fff;font-size:17px}
+#reset{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.nojs{background:var(--card);border-radius:16px;margin:8px 0 0;padding:14px;font-size:15px}.nojs b{display:block;margin-bottom:4px}
+.note{font-size:13px;color:var(--muted);margin-top:12px}
+/* client screen */
+#client{position:fixed;inset:0;background:#06222e;color:#fff;overflow-y:auto;display:none;z-index:9;color-scheme:dark}
+#client.on{display:block}
+.sheet{max-width:520px;margin:0 auto;padding:14px 14px 20px}
+.brand{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#9fbfca}
+.sheet h2{font-size:24px;line-height:1.05;margin:8px 0 2px}
+.carname{font-size:15px;color:#cfe6ee;margin:0 0 10px}
+.sum{display:grid;grid-template-columns:1fr;gap:10px}
+.sum div{background:#0c3242;border-radius:14px;padding:8px 12px;font-size:13px;color:#9fbfca;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.sum b{font:700 19px/1.2 "Space Grotesk",sans-serif;color:#fff;margin-top:2px;overflow-wrap:anywhere}
+.plan{background:#fff;color:#06222e;border-radius:16px;padding:10px 14px;margin-top:8px}
+.plan .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.plan .term{font:700 17px "Space Grotesk",sans-serif}
+.plan .mk{font-size:13px;color:#4c6a75}
+.plan .pay{font:700 clamp(24px,7vw,30px)/1.1 "Space Grotesk",sans-serif;color:#06222e;margin-top:2px}
+.plan .pay small{font:500 15px Inter,sans-serif;color:#4c6a75}
+.plan .row{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:#4c6a75;border-top:1px solid #dff1f7;margin-top:5px;padding-top:5px;flex-wrap:wrap}
+.plan .row b{color:#06222e}
+.plan.best{box-shadow:inset 0 0 0 3px var(--pink)}
+.foot{font-size:13px;color:#9fbfca;margin:10px 0 0;text-align:center}
+#close{display:block;margin:18px auto 0;min-height:48px;padding:0 26px;border-radius:14px;border:1px solid #2a6177;background:#0c3242;color:#fff;font-weight:600;cursor:pointer}
+@media(prefers-reduced-motion:no-preference){.big,.pay{transition:color .2s}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Рассрочка на авто</h1>
+
+  <div class="price">
+    <label for="price">Цена машины</label>
+    <div class="prow">
+      <input id="price" inputmode="numeric" autocomplete="off" placeholder="0" value="25 000">
+      <select id="cur" aria-label="Валюта">
+        <option value="$">$</option><option value="сум">сум</option><option value="₸">₸</option><option value="₽">₽</option><option value="€">€</option><option value="">—</option>
+      </select>
+    </div>
+    <input id="car" autocomplete="off" placeholder="Модель (необязательно), напр. Chevrolet Tracker">
+  </div>
+
+  <section class="fold" id="fdp">
+    <button class="tog" type="button" aria-expanded="false" aria-controls="bdp">
+      <span class="tl"><b class="tn">Первый взнос</b><span class="tm"><i id="dpv">35%</i> от цены, для всех сроков</span></span>
+      <span class="tr"><span class="big" id="dpa">—</span></span><span class="chev" aria-hidden="true"></span>
+    </button>
+    <div class="body" id="bdp"><input type="range" id="dp" min="0" max="90" step="1" value="35" aria-label="Первый взнос, процентов"></div>
+  </section>
+
+  <div id="terms"><p class="nojs"><b>Калькулятор здесь не работает</b>Вы открыли файл в режиме просмотра, а в нём расчёты отключены. Откройте калькулятор по ссылке в Safari или Chrome.</p></div>
+
+</main>
+
+<div class="bar">
+  <button id="reset" type="button">Сбросить %</button>
+  <button id="show" type="button">Показать клиенту</button>
+</div>
+
+<div id="client" role="dialog" aria-modal="true" aria-label="Расчёт для клиента">
+  <div class="sheet">
+    <div class="brand"><span>Расчёт рассрочки</span><span id="cdate"></span></div>
+    <h2 id="cprice"></h2>
+    <p class="carname" id="ccar"></p>
+    <div class="sum">
+      <div>Цена автомобиля<b id="cbase"></b></div>
+    </div>
+    <div id="cplans"></div>
+    <p class="foot">Расчёт предварительный.</p>
+    <button id="close" type="button">Закрыть</button>
+  </div>
+</div>
+
+<script>
+{
+const TERMS=[{n:12,d:25},{n:18,d:33},{n:24,d:45}];
+const mo=n=>n+(n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?' месяца':' месяцев');
+const DP=35, KEY='autoInstallment.v1';
+const $=id=>document.getElementById(id);
+const price=$('price'),cur=$('cur'),car=$('car'),dp=$('dp');
+
+$('terms').innerHTML=TERMS.map(t=>`
+<section class="fold" id="f${t.n}">
+  <button class="tog" type="button" aria-expanded="false" aria-controls="b${t.n}">
+    <span class="tl"><b class="tn">${mo(t.n)}</b><span class="tm">наценка <i id="mv${t.n}">${t.d}%</i></span></span>
+    <span class="tr"><span class="big" id="pm${t.n}">—</span><small>/ мес</small></span><span class="chev" aria-hidden="true"></span>
+  </button>
+  <div class="body" id="b${t.n}">
+  <input type="range" id="m${t.n}" min="0" max="100" step="1" value="${t.d}" aria-label="Наценка ${mo(t.n)}, процентов">
+  <div class="facts">
+    <div>Итоговая цена<b id="tt${t.n}">—</b></div>
+    <div>Остаток<b id="rs${t.n}">—</b></div>
+    <div>Переплата<b id="ov${t.n}">—</b></div>
+  </div>
+  </div>
+</section>`).join('');
+document.querySelectorAll('.tog').forEach(b=>b.addEventListener('click',()=>{
+  const f=b.closest('.fold'),o=!f.classList.contains('open');
+  f.classList.toggle('open',o);b.setAttribute('aria-expanded',o);
+}));
+
+const nf=new Intl.NumberFormat('ru-RU',{maximumFractionDigits:0});
+const money=v=>{const c=cur.value;return nf.format(Math.round(v))+(c?(c==='$'||c==='€'?' '+c:' '+c):'')};
+const num=()=>+(price.value.replace(/\D/g,''))||0;
+const fill=r=>r.style.setProperty('--p',((r.value-r.min)/(r.max-r.min)*100)+'%');
+
+function calc(){
+  const P=num(), d=+dp.value/100, down=P*d;
+  return {P,d,down,plans:TERMS.map(t=>{
+    const m=+$('m'+t.n).value/100, total=P*(1+m), rest=Math.max(total-down,0);
+    return {n:t.n,m,total,rest,pm:rest/t.n,over:total-P};
+  })};
+}
+
+function render(){
+  const c=calc();
+  $('dpv').textContent=dp.value+'%';
+  $('dpa').textContent=money(c.down);
+  c.plans.forEach(p=>{
+    $('mv'+p.n).textContent=Math.round(p.m*100)+'%';
+    $('pm'+p.n).textContent=money(p.pm);
+    $('tt'+p.n).textContent=money(p.total);
+    $('rs'+p.n).textContent=money(p.rest);
+    $('ov'+p.n).textContent=money(p.over);
+  });
+  document.querySelectorAll('input[type=range]').forEach(fill);
+  save();
+}
+
+function save(){try{localStorage.setItem(KEY,JSON.stringify({price:price.value,cur:cur.value,car:car.value,dp:dp.value,m:TERMS.map(t=>$('m'+t.n).value)}))}catch(e){}}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(!s)return;
+  if(s.price!=null)price.value=s.price;if(s.cur!=null)cur.value=s.cur;if(s.car!=null)car.value=s.car;if(s.dp)dp.value=s.dp;
+  (s.m||[]).forEach((v,i)=>{if(TERMS[i])$('m'+TERMS[i].n).value=v});}catch(e){}}
+
+price.addEventListener('input',()=>{const v=price.value.replace(/\D/g,'').replace(/^0+(?=\d)/,'');price.value=v?nf.format(+v):'';render()});
+document.addEventListener('input',e=>{if(e.target!==price)render()});
+cur.addEventListener('change',render);
+
+$('reset').addEventListener('click',()=>{dp.value=DP;TERMS.forEach(t=>$('m'+t.n).value=t.d);render()});
+
+function openClient(){
+  const c=calc();
+  const d=new Date();
+  $('cdate').textContent=d.toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'});
+  $('cprice').textContent='Варианты рассрочки';
+  const cn=car.value.trim();
+  $('ccar').textContent=cn||'Автомобиль';
+  $('cbase').textContent=money(c.P);
+  const box=$('cplans');box.textContent='';
+  c.plans.forEach(p=>{
+    const el=document.createElement('div');el.className='plan';
+    el.innerHTML=`<div class="top"><span class="term"></span><span class="mk"></span></div>
+      <div class="pay"><span class="v"></span> <small>/ мес</small></div>
+      <div class="row"><span class="dl"></span><b class="d"></b></div>
+      <div class="row"><span>Остаток к выплате</span><b class="r"></b></div>
+      <div class="row"><span>Итоговая стоимость</span><b class="t"></b></div>`;
+    el.querySelector('.term').textContent=mo(p.n);
+    el.querySelector('.mk').textContent='наценка '+Math.round(p.m*100)+'%';
+    el.querySelector('.v').textContent=money(p.pm);
+    el.querySelector('.dl').textContent='Первый взнос ('+dp.value+'%)';
+    el.querySelector('.d').textContent=money(c.down);
+    el.querySelector('.r').textContent=money(p.rest);
+    el.querySelector('.t').textContent=money(p.total);
+    box.appendChild(el);
+  });
+  $('client').classList.add('on');$('client').scrollTop=0;
+  document.body.style.overflow='hidden';
+}
+function closeClient(){$('client').classList.remove('on');document.body.style.overflow=''}
+$('show').addEventListener('click',openClient);
+$('close').addEventListener('click',closeClient);
+addEventListener('keydown',e=>{if(e.key==='Escape')closeClient()});
+
+load();
+const hot=window.claude?.hot;
+hot?.snapshot(()=>({price:price.value,cur:cur.value,car:car.value,dp:dp.value,m:TERMS.map(t=>$('m'+t.n).value)}));
+const start=s=>{if(s&&s.price!=null){price.value=s.price;cur.value=s.cur;car.value=s.car;dp.value=s.dp;(s.m||[]).forEach((v,i)=>$('m'+TERMS[i].n).value=v)}render()};
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script>
+</body>
+</html>
